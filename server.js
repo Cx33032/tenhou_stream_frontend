@@ -38,7 +38,6 @@ async function writeJson(file, value) {
 let state = await load();
 let rev = Date.now();
 const undo = [];
-const clients = new Set();
 const snapshot = () => ({ rev, state, undo: undo.at(-1)?.label ?? null });
 
 async function save(next, label) {
@@ -49,8 +48,6 @@ async function save(next, label) {
   }
   state = next;
   rev++;
-  const message = `data: ${JSON.stringify(snapshot())}\n\n`;
-  for (const res of clients) res.write(message);
 }
 
 async function archive() {
@@ -89,12 +86,11 @@ const server = createServer(async (req, res) => {
     }
     const url = new URL(req.url, `http://${host}`);
 
-    if (req.method === 'GET' && url.pathname === '/events') {
-      res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' });
-      res.write(`retry: 1000\ndata: ${JSON.stringify(snapshot())}\n\n`);
-      clients.add(res);
-      req.on('close', () => clients.delete(res));
-      return;
+    // Pages ask this a few times a second (see public/live.js); 204 means nothing changed.
+    if (req.method === 'GET' && url.pathname === '/api/state') {
+      if (url.searchParams.get('rev') !== String(rev)) return json(200, snapshot());
+      res.writeHead(204, { 'cache-control': 'no-store' });
+      return res.end();
     }
 
     if (req.method === 'POST' && url.pathname.startsWith('/api/')) {
@@ -123,8 +119,6 @@ const server = createServer(async (req, res) => {
     else res.end();
   }
 });
-
-setInterval(() => { for (const res of clients) res.write(': keep-alive\n\n'); }, 20_000).unref();
 
 const control = `http://localhost:${PORT}/control`;
 const openBrowser = () => {

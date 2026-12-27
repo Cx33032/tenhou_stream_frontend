@@ -1,5 +1,6 @@
 import { LENGTHS, LOBBIES, RANKS, applyPoints, dayStats, plain, pointsFor, replay, signed, today } from './rules.js';
 import { lengthName, lobbyName, rankName, setLanguage, standingText, t } from './i18n.js';
+import { follow } from './live.js';
 import { tile } from './tile.js';
 
 const $ = (id) => document.getElementById(id);
@@ -33,7 +34,7 @@ let queue = Promise.resolve();
 function send(path, build) {
   queue = queue.then(async () => {
     for (let attempt = 0; attempt < 3; attempt++) {
-      const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rev, ...build() }) });
+      const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rev, ...build() }), signal: AbortSignal.timeout(8000) });
       const reply = await res.json();
       if (res.ok || res.status === 409) receive(reply);
       if (res.ok) return status('');
@@ -41,7 +42,7 @@ function send(path, build) {
     }
     throw new Error(t('keptChanging'));
   }).catch((error) => {
-    status(error instanceof TypeError ? t('notRunning') : t('notSaved', error.message));
+    status(error instanceof TypeError || error.name === 'TimeoutError' ? t('notRunning') : t('notSaved', error.message));
     if (state) render();
   });
   return queue;
@@ -54,9 +55,12 @@ const change = (label, edit) => send('/api/state', () => {
   return { state: next, label };
 });
 
-const events = new EventSource('/events');
-events.onmessage = (e) => { status(''); receive(JSON.parse(e.data)); };
-events.onerror = () => status(t('offline'));
+let online = true;
+follow((snapshot) => {
+  if (!online) status('');
+  online = true;
+  if (snapshot && snapshot.rev !== rev) receive(snapshot);
+}, () => { online = false; status(t('offline')); });
 
 // ---------- small helpers ----------
 

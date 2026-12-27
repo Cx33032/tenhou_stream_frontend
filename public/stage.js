@@ -1,5 +1,6 @@
 import { RANKS, applyPoints, dayStats, plain, pointsFor, replay, signed } from './rules.js';
 import { lengthName, lobbyName, rankName, setLanguage, t } from './i18n.js';
+import { follow } from './live.js';
 import { relabel, tile } from './tile.js';
 
 const $ = (id) => document.getElementById(id);
@@ -249,5 +250,5 @@ function tick(fresh = false) {
 }
 setInterval(tick, 250);
 
-// EventSource reconnects by itself if the server is restarted mid-stream.
-new EventSource('/events').onmessage = (e) => render(JSON.parse(e.data).state);
+// Keeps showing the last state if the server stops, and catches up when it is back.
+follow((snapshot) => { if (snapshot) render(snapshot.state); });
