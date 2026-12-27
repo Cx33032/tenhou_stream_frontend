@@ -1,5 +1,7 @@
 # Tenhou stage
 
+English | [中文](README.zh-CN.md)
+
 A 1920 × 1080 OBS stage for streaming Tenhou, with a control panel that updates it live.
 Needs Node.js 18 or newer. Nothing to install.
 
