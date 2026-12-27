@@ -1,0 +1,114 @@
+html { background: #14181a; }
+html.obs { background: transparent; }
+body { overflow: hidden; }
+
+#stage {
+  position: relative; width: 1920px; height: 1080px; overflow: hidden;
+  transform-origin: 0 0; color: var(--text);
+  font: 400 24px/1.2 var(--ui);
+}
+#stage[hidden] { display: none; }
+#cloth { position: absolute; inset: 0; background: var(--cloth); }
+
+h2 { font-size: 22px; font-weight: 400; color: var(--soft); }
+ol { list-style: none; padding: 0; }
+
+.hole { position: absolute; outline: 2px solid var(--rule); display: grid; place-items: center; text-align: center; color: #9aa5a0; }
+.hole small { display: block; font-size: 20px; margin-top: 6px; }
+.hole p { font-size: 28px; }
+.obs .hole p, .clean .hole p { display: none; }
+#game-hole { left: 24px; top: 24px; width: 1440px; height: 810px; }
+
+aside { position: absolute; left: 1488px; top: 24px; width: 408px; height: 1032px; }
+aside > section { position: absolute; left: 0; right: 0; }
+#stakes, #today, #chart { border-top: 2px solid var(--rule); padding-top: 14px; }
+
+/* Rank and points */
+#standing { top: 0; height: 296px; }
+#rank-tile { position: absolute; left: 0; top: 0; }
+#rank-tile .tile { --w: 140px; }
+#rank-tile.flip { animation: flip .6s cubic-bezier(.2, .7, .2, 1); }
+@keyframes flip { from { transform: perspective(900px) rotateY(90deg); } }
+.who { position: absolute; left: 164px; right: 0; top: -4px; white-space: nowrap; }
+#name { font-size: 32px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; line-height: 40px; }
+#name:empty { display: none; }
+#rank-en { color: var(--soft); }
+#pt { margin-top: 14px; }
+#pt b { display: block; font-size: 84px; line-height: 80px; font-weight: 600; letter-spacing: -.02em; }
+#pt.long b { font-size: 48px; line-height: 60px; }
+#pt span { color: var(--soft); }
+#rate { margin-top: 2px; }
+#progress { position: absolute; left: 0; right: 0; top: 236px; height: 10px; border-radius: 5px; background: var(--rule); overflow: hidden; }
+#progress i { display: block; height: 100%; width: 0; background: var(--back); border-radius: 5px; transition: width .8s cubic-bezier(.2, .7, .2, 1); }
+#to-go { position: absolute; top: 256px; left: 0; right: 0; }
+#standing.promoted #to-go { color: var(--ink); background: var(--face); border-radius: 6px; padding: 5px 12px; top: 252px; font-weight: 600; }
+
+/* What this game is worth */
+#stakes { top: 318px; height: 144px; }
+#stakes ol { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 12px; }
+#stakes li { color: var(--soft); font-size: 20px; }
+#stakes b { display: block; font-size: 34px; font-weight: 600; color: var(--text); line-height: 40px; }
+#stakes .minus b, .minus { color: var(--loss); }
+#stakes em { font-style: normal; color: var(--text); }
+
+/* Today */
+#today { top: 478px; height: 324px; }
+#today h2 { display: flex; justify-content: space-between; }
+.figures { display: grid; grid-template-columns: 1fr 1fr; margin: 8px 0 12px; }
+.figures b { display: block; font-size: 52px; line-height: 56px; font-weight: 600; }
+.figures span { color: var(--soft); font-size: 20px; }
+#places li { display: grid; grid-template-columns: 56px 1fr 36px; align-items: center; height: 32px; font-size: 22px; }
+#places i { display: block; height: 14px; border-radius: 0 4px 4px 0; background: var(--back); min-width: 2px; transition: width .6s; }
+#places i.none { background: var(--rule); }
+#places span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+#streak { margin-top: 8px; }
+.three #places li { height: 38px; }
+
+/* Chart or webcam */
+#chart { top: 814px; height: 218px; }
+#chart svg { display: block; margin-top: 8px; overflow: visible; }
+#chart text { font: 18px var(--ui); fill: var(--soft); }
+#chart .end { font-size: 22px; font-weight: 600; fill: var(--text); }
+#chart p { color: var(--soft); margin-top: 12px; }
+#cam-hole { left: 0; top: 802px; width: 408px; height: 230px; display: none; }
+.cam #chart { display: none; }
+.cam #cam-hole { display: grid; }
+.cam #streak { display: none; }
+
+/* Today's hand */
+footer { position: absolute; left: 24px; top: 852px; width: 1440px; height: 204px; }
+#hand { position: absolute; left: 0; bottom: 0; display: flex; gap: 4px; }
+.slot { width: 70px; text-align: center; font-size: 22px; line-height: 28px; }
+.slot:nth-child(14) { margin-left: 18px; }
+.slot .mark { height: 28px; font-size: 20px; white-space: nowrap; }
+.slot .worth { margin-top: 8px; height: 28px; font-weight: 600; }
+.slot.drawn .tile { animation: draw .7s cubic-bezier(.2, .9, .3, 1.1); }
+@keyframes draw { from { transform: translateY(-70px) rotate(6deg); opacity: 0; } }
+#notes { position: absolute; left: 1090px; right: 0; bottom: 0; border-left: 2px solid var(--rule); padding-left: 22px; height: 150px; overflow: hidden; }
+#notes.bare { display: none; }
+#goal { font-size: 30px; line-height: 36px; font-weight: 600; text-wrap: balance; }
+#goal, #message { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#message { margin-top: 6px; color: var(--soft); }
+
+/* Full-screen scenes */
+#scene { position: absolute; inset: 0; background: var(--cloth); padding: 110px 120px; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; }
+#scene.on { opacity: 1; visibility: visible; }
+#scene .top { display: flex; gap: 44px; align-items: center; height: 212px; }
+#scene .top .tile { --w: 136px; }
+#scene .top p { font-size: 34px; line-height: 46px; color: var(--soft); }
+#scene .top .player { font-size: 56px; line-height: 68px; font-weight: 600; color: var(--text); }
+#scene h1 { font-size: 150px; line-height: 160px; font-weight: 600; letter-spacing: -.02em; margin-top: 64px; }
+#scene .sub { font-size: 40px; line-height: 50px; min-height: 50px; margin-top: 14px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#scene .clock { position: absolute; right: 120px; top: 110px; height: 212px; display: flex; align-items: center; font-size: 150px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#scene .wall { position: absolute; left: 120px; bottom: 110px; display: flex; gap: 6px; }
+#scene .wall .tile { --w: 112px; }
+#scene .wall .tile:nth-child(14) { margin-left: 30px; }
+#scene .wall .tile.turn { animation: flip .5s; }
+#scene .wall.many { flex-wrap: wrap; width: 1680px; gap: 14px; }
+#scene .wall.many .tile { --w: 56px; margin-left: 0; }
+#scene .sums { position: absolute; left: 120px; bottom: 316px; display: flex; gap: 72px; white-space: nowrap; }
+#scene .sums b { display: block; font-size: 76px; line-height: 92px; font-weight: 600; }
+#scene .sums span { font-size: 28px; color: var(--soft); }
+#scene.ending h1 { margin-top: 40px; font-size: 120px; line-height: 130px; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }

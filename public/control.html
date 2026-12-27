@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-t="title">直播控制台</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="control.css">
+<script type="module" src="control.js"></script>
+</head>
+<body>
+<header>
+  <div class="seg" id="scene" role="group" data-t-label="sceneGroup"></div>
+  <button id="undo" data-t="undo" disabled></button>
+</header>
+<p id="status" role="status" hidden></p>
+
+<main>
+  <div class="col">
+    <section aria-labelledby="h-result">
+      <h1 id="h-result" data-t="addResult"></h1>
+      <div class="segs">
+        <div class="seg" id="mode" role="group" data-t-label="playersGroup"></div>
+        <div class="seg" id="length" role="group" data-t-label="lengthGroup"></div>
+        <div class="seg" id="lobby" role="group" data-t-label="lobbyGroup"></div>
+      </div>
+      <div class="pair">
+        <label><span data-t="finalScore"></span><input id="new-score" inputmode="numeric" data-t-hint="optional" autocomplete="off"></label>
+        <label><span data-t="newRate"></span><input id="new-rate" inputmode="numeric" data-t-hint="optional" autocomplete="off"></label>
+      </div>
+      <div id="places"></div>
+    </section>
+
+    <section aria-labelledby="h-games">
+      <h1 id="h-games" data-t="todaysGames"></h1>
+      <p class="hint" id="games-hint"></p>
+      <div id="games"></div>
+    </section>
+
+    <section aria-labelledby="h-standing">
+      <h1 id="h-standing" data-t="standing"></h1>
+      <p class="hint" id="standing-hint"></p>
+      <form id="standing">
+        <label><span data-t="rank"></span><select id="set-rank"></select></label>
+        <label><span data-t="points"></span><input id="set-pt" inputmode="numeric" autocomplete="off"></label>
+        <label>R <input id="set-rate" inputmode="numeric" autocomplete="off"></label>
+        <button type="submit" data-t="save"></button>
+      </form>
+    </section>
+  </div>
+
+  <div class="col">
+    <section id="preview" data-t-label="preview"><div><iframe title="Stage preview" tabindex="-1"></iframe></div></section>
+
+    <section aria-labelledby="h-stage">
+      <h1 id="h-stage" data-t="onStage"></h1>
+      <div class="field"><span data-t="language"></span><div class="seg" id="lang" role="group" data-t-label="languageGroup"></div></div>
+      <label><span data-t="playerName"></span><input id="name" maxlength="24" autocomplete="off"></label>
+      <label><span data-t="goal"></span><input id="goal" maxlength="70" autocomplete="off"></label>
+      <label><span data-t="message"></span><input id="message" maxlength="90" autocomplete="off"></label>
+      <div class="row">
+        <label class="short"><span data-t="minutes"></span><input id="minutes" inputmode="numeric" value="10" autocomplete="off"></label>
+        <button id="count-start" data-t="countStart"></button>
+        <button id="count-stop" class="quiet" data-t="clear"></button>
+      </div>
+      <p class="hint" data-t="countHint"></p>
+      <div class="row split">
+        <label class="check"><input type="checkbox" id="cam"> <span data-t="webcam"></span></label>
+        <div class="seg" id="theme" role="group" data-t-label="themeGroup"></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-day">
+      <h1 id="h-day" data-t="newDay"></h1>
+      <p class="hint" id="day-hint"></p>
+      <div class="row" id="day-actions"><button id="new-day" data-t="startDay"></button></div>
+    </section>
+
+    <section aria-labelledby="h-url">
+      <h1 id="h-url" data-t="address"></h1>
+      <div class="row"><code id="url"></code><button id="copy" class="quiet" data-t="copy"></button></div>
+      <p class="hint" data-t="addressHint"></p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

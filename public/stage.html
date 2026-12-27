@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Tenhou stage</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="stage.css">
+<script type="module" src="stage.js"></script>
+</head>
+<body>
+<div id="stage" hidden>
+  <div id="cloth"></div>
+  <div class="hole" id="game-hole"><p><span data-t="gameHole"></span><small></small></p></div>
+
+  <aside>
+    <section id="standing">
+      <div id="rank-tile"></div>
+      <div class="who">
+        <p id="name"></p>
+        <p id="rank-en"></p>
+        <p id="pt"><b></b><span></span></p>
+        <p id="rate"></p>
+      </div>
+      <div id="progress"><i></i></div>
+      <p id="to-go"></p>
+    </section>
+
+    <section id="stakes">
+      <h2></h2>
+      <ol></ol>
+    </section>
+
+    <section id="today">
+      <h2><span data-t="today"></span><span id="games"></span></h2>
+      <div class="figures">
+        <p><b id="average"></b><span data-t="averagePlace"></span></p>
+        <p><b id="net"></b><span data-t="pointsToday"></span></p>
+      </div>
+      <ol id="places"></ol>
+      <p id="streak"></p>
+    </section>
+
+    <section id="chart"><h2 data-t="chart"></h2><div></div></section>
+    <div class="hole" id="cam-hole"><p><span data-t="camHole"></span><small></small></p></div>
+  </aside>
+
+  <footer>
+    <h2 id="hand-title"></h2>
+    <div id="hand"></div>
+    <div id="notes"><p id="goal"></p><p id="message"></p></div>
+  </footer>
+
+  <div id="scene"></div>
+</div>
+</body>
+</html>

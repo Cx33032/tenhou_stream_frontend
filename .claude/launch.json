@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "stage", "runtimeExecutable": "node", "runtimeArgs": ["server.js"], "port": 4747 },
+    { "name": "stage-test", "runtimeExecutable": "node", "runtimeArgs": ["server.js", "--port=4748", "--data=.test-data"], "port": 4748 }
+  ]
+}
