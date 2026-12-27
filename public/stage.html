@@ -10,6 +10,7 @@
 <body>
 <div id="stage" hidden>
   <div id="cloth"></div>
+  <svg id="frame" width="1920" height="1080" aria-hidden="true"><path/></svg>
   <div class="hole" id="game-hole"><p><span data-t="gameHole"></span><small></small></p></div>
 
   <aside>
@@ -38,6 +39,13 @@
       </div>
       <ol id="places"></ol>
       <p id="streak"></p>
+    </section>
+
+    <section id="rates">
+      <p><b></b><span data-t="firstRate"></span></p>
+      <p><b></b><span data-t="topTwoRate"></span></p>
+      <p><b></b><span></span></p>
+      <p><b></b><span data-t="sumBest"></span></p>
     </section>
 
     <section id="chart"><h2 data-t="chart"></h2><div></div></section>

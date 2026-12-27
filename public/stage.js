@@ -47,8 +47,8 @@ function render(next) {
 
   document.documentElement.dataset.theme = state.stage.theme;
   setLanguage(state.stage.lang);
-  document.querySelector('#game-hole small').textContent = t('holeAt', 1440, 810, 24, 24);
-  document.querySelector('#cam-hole small').textContent = t('holeAt', 408, 230, 1488, 826);
+  document.querySelector('#game-hole small').textContent = t('holeAt', GAME.w, GAME.h, GAME.x, GAME.y);
+  document.querySelector('#cam-hole small').textContent = t('holeAt', CAM.w, CAM.h, CAM.x, CAM.y);
   stage.classList.toggle('cam', state.stage.cam);
   stage.classList.toggle('three', mode === '3');
   cutHoles(state.stage.cam);
@@ -56,6 +56,7 @@ function render(next) {
   renderStanding(day, stats, rank, rankChanged, same ? last.pt : day.pt);
   renderStakes(day, rank);
   renderToday(stats);
+  renderRates(stats);
   renderChart(stats);
   renderHand(day, drew);
   $('goal').textContent = state.stage.goal;
@@ -67,11 +68,27 @@ function render(next) {
   stage.hidden = false;
 }
 
-// The cloth covers everything except the game and webcam, so stray desktop never shows through.
+// Where the sources sit in OBS. Tenhou draws its table in the middle of the window with black at
+// both sides, so the capture is shifted left and the opening follows the table's own outline.
+const GAME = { x: -140, y: 24, w: 1440, h: 810 };
+const CAM = { x: 1550, y: 639, w: 346, h: 195 };
+// Left edge of the table inside the capture, bottom to top; the right edge mirrors it around x = 730.
+const TABLE = (() => {
+  const at = (x, y) => `${GAME.x + x} ${GAME.y + y}`;
+  const right = (x, y) => at(1460 - x, y);
+  return `M${at(167, 810)}L${at(167, 384)}C${at(172, 330)} ${at(182, 250)} ${at(190, 170)}`
+    + `C${at(196, 110)} ${at(190, 90)} ${at(208, 54)}C${at(220, 30)} ${at(238, 10)} ${at(262, 0)}`
+    + `L${right(262, 0)}C${right(238, 10)} ${right(220, 30)} ${right(208, 54)}`
+    + `C${right(190, 90)} ${right(196, 110)} ${right(190, 170)}`
+    + `C${right(182, 250)} ${right(172, 330)} ${right(167, 384)}L${right(167, 810)}z`;
+})();
+document.querySelector('#frame path').setAttribute('d', TABLE);
+
+// The cloth covers everything except the table and the webcam, so nothing else shows through.
 function cutHoles(cam) {
-  const box = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}z`;
-  const holes = box(24, 24, 1440, 810) + (cam ? box(1488, 826, 408, 230) : '');
-  $('cloth').style.clipPath = `path(evenodd, "${box(0, 0, 1920, 1080)}${holes}")`;
+  const box = ({ x, y, w, h }) => `M${x} ${y}h${w}v${h}h${-w}z`;
+  const holes = TABLE + (cam ? box(CAM) : '');
+  $('cloth').style.clipPath = `path(evenodd, "${box({ x: 0, y: 0, w: 1920, h: 1080 })}${holes}")`;
 }
 
 let counting;
@@ -143,13 +160,23 @@ function renderToday(stats) {
   const lastPlace = t('place', Number(state.mode));
   $('streak').textContent = stats.firsts >= 2 ? t('wins', stats.firsts)
     : stats.noLast >= 3 ? t('noLast', stats.noLast, lastPlace)
-      : stats.best !== null ? t('best', plain(stats.best)) : '';
+      : state.stage.cam && stats.best !== null ? t('best', plain(stats.best)) : '';
+}
+
+function renderRates({ total, counts, best }) {
+  const percent = (n) => (total ? `${Math.round((n / total) * 100)}%` : '–');
+  const [first, topTwo, notLast, score] = $('rates').children;
+  first.firstElementChild.textContent = percent(counts[0]);
+  topTwo.firstElementChild.textContent = percent(counts[0] + counts[1]);
+  notLast.firstElementChild.textContent = percent(total - counts.at(-1));
+  notLast.lastElementChild.textContent = t('notLastRate', state.mode);
+  score.firstElementChild.textContent = best === null ? '–' : plain(best);
 }
 
 function renderChart(stats) {
   const box = $('chart').lastElementChild;
   if (!stats.total) { box.replaceChildren(el('p', '', t('chartEmpty'))); return; }
-  const W = 408, H = 164, left = 58, right = 76, pad = 14;
+  const W = 346, H = 282, left = 58, right = 76, pad = 14;
   const low = Math.min(...stats.line), high = Math.max(...stats.line);
   const span = high - low || 1;
   const x = (i) => left + (i / (stats.line.length - 1)) * (W - left - right);
