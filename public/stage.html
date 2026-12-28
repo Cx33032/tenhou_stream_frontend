@@ -18,9 +18,8 @@
       <div id="rank-tile"></div>
       <div class="who">
         <p id="name"></p>
-        <p id="rank-en"></p>
+        <p class="line"><span id="rank-en"></span><span id="rate"></span></p>
         <p id="pt"><b></b><span></span></p>
-        <p id="rate"></p>
       </div>
       <div id="progress"><i></i></div>
       <p id="to-go"></p>
@@ -41,22 +40,16 @@
       <p id="streak"></p>
     </section>
 
-    <section id="rates">
-      <p><b></b><span data-t="firstRate"></span></p>
-      <p><b></b><span data-t="topTwoRate"></span></p>
-      <p><b></b><span></span></p>
-      <p><b></b><span data-t="sumBest"></span></p>
+    <section id="chart"></section>
+
+    <section id="results">
+      <h2 id="hand-title"></h2>
+      <div id="hand"></div>
     </section>
 
-    <section id="chart"><h2 data-t="chart"></h2><div></div></section>
-    <div class="hole" id="cam-hole"><p><span data-t="camHole"></span><small></small></p></div>
+    <section id="notes"><p id="goal"></p><p id="message"></p></section>
   </aside>
-
-  <footer>
-    <h2 id="hand-title"></h2>
-    <div id="hand"></div>
-    <div id="notes"><p id="goal"></p><p id="message"></p></div>
-  </footer>
+  <div class="hole" id="cam-hole"><p><span data-t="camHole"></span><small></small></p></div>
 
   <div id="scene"></div>
 </div>

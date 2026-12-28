@@ -14,12 +14,12 @@ Needs Node.js 18 or newer. Nothing to install.
 
 1. Add a **Browser** source: URL `http://localhost:4747/stage`, width `1920`, height `1080`.
 2. Add a **Window Capture** of Tenhou and put it **below** the browser source in the list.
-   Right-click it, Transform, Edit Transform: position `-140, 24`, bounding box type
-   *Scale to inner bounds*, bounding box size `1440 × 810`. The negative position is intended: it pushes
+   Right-click it, Transform, Edit Transform: position `-223, 0`, bounding box type
+   *Scale to inner bounds*, bounding box size `1920 × 1080`. The negative position is intended: it pushes
    the black area beside the Tenhou table off screen, and the stage covers the rest. Capture the whole
    16:9 Tenhou window without cropping.
 3. Webcam, if you use one: turn on **Webcam space** in the control panel, put the camera
-   below the browser source, position `1550, 639`, bounding box `346 × 195`.
+   below the browser source, position `1525, 847`, bounding box `371 × 209`.
 4. To control it inside OBS: Docks, Custom Browser Docks, URL `http://localhost:4747/control`.
 
 Switch between Starting, Live, Break and Ending in the control panel. If you would rather use

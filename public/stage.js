@@ -56,25 +56,25 @@ function render(next) {
   renderStanding(day, stats, rank, rankChanged, same ? last.pt : day.pt);
   renderStakes(day, rank);
   renderToday(stats);
-  renderRates(stats);
-  renderChart(stats);
   renderHand(day, drew);
   $('goal').textContent = state.stage.goal;
   $('message').textContent = state.stage.message;
   $('notes').classList.toggle('bare', !state.stage.goal && !state.stage.message);
+  stage.hidden = false;
+  renderChart(stats);
   renderScene(day, stats, rank);
 
   last = { mode, games: day.games.length, newest: newest?.event.id, rank: day.rank, pt: day.pt };
-  stage.hidden = false;
 }
 
 // Where the sources sit in OBS. Tenhou draws its table in the middle of the window with black at
-// both sides, so the capture is shifted left and the opening follows the table's own outline.
-const GAME = { x: -140, y: 24, w: 1440, h: 810 };
-const CAM = { x: 1550, y: 639, w: 346, h: 195 };
-// Left edge of the table inside the capture, bottom to top; the right edge mirrors it around x = 730.
+// both sides, so a full-size capture is shifted left until the table meets the edge of the stage.
+const GAME = { x: -223, y: 0, w: 1920, h: 1080 };
+const CAM = { x: 1525, y: 847, w: 371, h: 209 };
+// Left edge of the table, bottom to top, measured on a 1440 × 810 capture; the right edge mirrors it around x = 730.
 const TABLE = (() => {
-  const at = (x, y) => `${GAME.x + x} ${GAME.y + y}`;
+  const k = GAME.w / 1440;
+  const at = (x, y) => `${GAME.x + x * k} ${GAME.y + y * k}`;
   const right = (x, y) => at(1460 - x, y);
   return `M${at(167, 810)}L${at(167, 384)}C${at(172, 330)} ${at(182, 250)} ${at(190, 170)}`
     + `C${at(196, 110)} ${at(190, 90)} ${at(208, 54)}C${at(220, 30)} ${at(238, 10)} ${at(262, 0)}`
@@ -155,28 +155,21 @@ function renderToday(stats) {
   $('places').replaceChildren(...stats.counts.map((count, i) => {
     const bar = el('i', count ? '' : 'none');
     bar.style.width = `${(count / most) * 100}%`;
-    return el('li', '', el('span', '', t('place', i + 1)), bar, el('span', '', String(count)));
+    return el('li', '', el('span', '', t('place', i + 1)), bar, el('span', '', String(count)),
+      el('span', '', stats.total ? `${Math.round((count / stats.total) * 100)}%` : ''));
   }));
   const lastPlace = t('place', Number(state.mode));
   $('streak').textContent = stats.firsts >= 2 ? t('wins', stats.firsts)
     : stats.noLast >= 3 ? t('noLast', stats.noLast, lastPlace)
-      : state.stage.cam && stats.best !== null ? t('best', plain(stats.best)) : '';
+      : stats.best !== null ? t('best', plain(stats.best)) : '';
 }
 
-function renderRates({ total, counts, best }) {
-  const percent = (n) => (total ? `${Math.round((n / total) * 100)}%` : '–');
-  const [first, topTwo, notLast, score] = $('rates').children;
-  first.firstElementChild.textContent = percent(counts[0]);
-  topTwo.firstElementChild.textContent = percent(counts[0] + counts[1]);
-  notLast.firstElementChild.textContent = percent(total - counts.at(-1));
-  notLast.lastElementChild.textContent = t('notLastRate', state.mode);
-  score.firstElementChild.textContent = best === null ? '–' : plain(best);
-}
-
+// Fills the height left between the other panels, so it is drawn last.
 function renderChart(stats) {
-  const box = $('chart').lastElementChild;
-  if (!stats.total) { box.replaceChildren(el('p', '', t('chartEmpty'))); return; }
-  const W = 346, H = 282, left = 58, right = 76, pad = 14;
+  const box = $('chart');
+  box.replaceChildren();
+  const W = 371, H = box.clientHeight, left = 20, right = 8, pad = 8;
+  if (!stats.total || state.stage.cam || H < 40) return;
   const low = Math.min(...stats.line), high = Math.max(...stats.line);
   const span = high - low || 1;
   const x = (i) => left + (i / (stats.line.length - 1)) * (W - left - right);
@@ -187,32 +180,28 @@ function renderChart(stats) {
     if (content) node.textContent = content;
     return node;
   };
-  const svg = ns('svg', { width: W, height: H, role: 'img', 'aria-label': t('chartLabel', stats.total, signed(stats.net)) });
-  // Zero is always labelled; the high and low only when there is room beside it.
-  const ticks = [0, high, low].filter((v, i, all) => all.indexOf(v) === i && (v === 0 || Math.abs(y(v) - y(0)) > 24));
-  for (const v of ticks) {
-    svg.append(ns('line', { x1: left, x2: W - right, y1: y(v), y2: y(v), stroke: 'var(--rule)', 'stroke-width': v === 0 ? 2 : 1 }));
-    svg.append(ns('text', { x: left - 10, y: y(v) + 6, 'text-anchor': 'end' }, signed(v)));
-  }
   const points = stats.line.map((v, i) => `${x(i)},${y(v)}`).join(' ');
-  svg.append(ns('polyline', { points, fill: 'none', stroke: 'var(--back)', 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
-  svg.append(ns('circle', { cx: W - right, cy: y(stats.net), r: 6, fill: 'var(--back)', stroke: 'var(--cloth)', 'stroke-width': 2 }));
-  svg.append(ns('text', { x: W - right + 14, y: y(stats.net) + 8, class: 'end' }, signed(stats.net)));
-  box.replaceChildren(svg);
+  const svg = ns('svg', { width: W, height: H, role: 'img', 'aria-label': t('chartLabel', stats.total, signed(stats.net)) });
+  svg.append(
+    ns('line', { x1: left, x2: W - right, y1: y(0), y2: y(0), stroke: 'var(--rule)', 'stroke-width': 2 }),
+    ns('text', { x: 0, y: y(0) + 5 }, '0'),
+    ns('polyline', { points, fill: 'none', stroke: 'var(--back)', 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }),
+    ns('circle', { cx: W - right, cy: y(stats.net), r: 6, fill: 'var(--back)', stroke: 'var(--cloth)', 'stroke-width': 2 }));
+  box.append(svg);
 }
 
 function renderHand(day, drew) {
-  const shown = day.games.slice(-14);
-  const slots = Array.from({ length: 14 }, (_, i) => {
+  const room = state.stage.cam ? 7 : 14;
+  const shown = day.games.slice(-room);
+  $('hand').replaceChildren(...Array.from({ length: room }, (_, i) => {
     const g = shown[i];
-    if (!g) return el('div', 'slot', el('div', 'mark'), tile('', '', 'empty'), el('div', 'worth'));
+    if (!g) return el('div', 'slot', tile('', '', 'empty'), el('div', 'worth'));
+    const mark = { up: '▲', down: '▼' }[g.change] ?? '';
     return el('div', `slot ${drew && i === shown.length - 1 ? 'drawn' : ''}`,
-      el('div', 'mark', g.change ? `${g.change === 'up' ? '▲' : '▼'} ${rankName(RANKS[g.after.rank])}` : ''),
       tile(NUMERALS[g.event.place], '萬'),
-      el('div', `worth ${tone(g.delta)}`, signed(g.delta)));
-  });
-  $('hand').replaceChildren(...slots);
-  $('hand-title').textContent = day.games.length > 14 ? t('lastGames', 14, day.games.length) : t('results');
+      el('div', `worth ${tone(g.delta)}`, mark + signed(g.delta)));
+  }));
+  $('hand-title').textContent = day.games.length > room ? t('lastGames', room, day.games.length) : t('results');
 }
 
 // Nine gates (九蓮宝燈). The countdown turns this hand over tile by tile.
