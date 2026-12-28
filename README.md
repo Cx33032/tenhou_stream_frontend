@@ -46,3 +46,12 @@ All wording is in `public/i18n.js`. Tiles are drawn in
 
 If Tenhou changes its points, edit the tables at the top of `public/rules.js`.
 Run the checks with `npm test`.
+
+## Disclaimer
+
+This project is for personal, non-commercial use only. The author does not consent to any commercial
+use, including selling it or using it in a paid product or service.
+
+Using it on your own stream is allowed, even if the stream earns money from ads, donations or subscriptions.
+
+The tile artwork is not covered by this restriction, because it is in the public domain.
